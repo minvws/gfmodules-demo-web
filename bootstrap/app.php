@@ -30,5 +30,5 @@ $app = Application::configure(basePath: dirname(__DIR__))
         //
     })->create();
 
-$app->useEnvironmentPath($_ENV['APP_ENV_PATH'] ?? null);
+$app->useEnvironmentPath($_ENV['APP_ENV_PATH'] ?? '');
 return $app;
