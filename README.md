@@ -27,7 +27,7 @@ risk and that the authors assume no liability for any consequences of its use.
 
 Requirements:
 
-- [php(>=8.3.0)](https://www.php.net/manual/en/install.general.php)
+- [php(>=8.3.16)](https://www.php.net/manual/en/install.general.php)
 - [composer(>=2.2)](https://getcomposer.org/download/)
 - npm(>=10.8.2) + [node(>=20)](https://nodejs.org/en/download)
 

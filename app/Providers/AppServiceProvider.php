@@ -7,12 +7,14 @@ namespace App\Providers;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Override;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
      */
+    #[Override]
     public function register(): void
     {
         $this->app->singleton('gfmodules.prs_oauth_client', function () {

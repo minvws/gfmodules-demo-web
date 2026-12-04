@@ -7,6 +7,7 @@ namespace App\Rules;
 use App\Services\BsnService;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Override;
 
 class BsnRule implements ValidationRule
 {
@@ -19,6 +20,7 @@ class BsnRule implements ValidationRule
      *
      * @param  \Closure(string): \Illuminate\Translation\PotentiallyTranslatedString  $fail
      */
+    #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (!is_string($value)) {
