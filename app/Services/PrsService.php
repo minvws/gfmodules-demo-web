@@ -56,7 +56,7 @@ class PrsService
     {
         $personalIdentifier = [
             'landCode' => 'NL',
-            'type' => 'BSN',
+            'type' => 'bsn',
             'value' => $bsn,
         ];
 
