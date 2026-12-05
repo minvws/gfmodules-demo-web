@@ -4,34 +4,33 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Data\OAuth\OAuthTokenRequest;
+use App\Data\OAuth\OAuthTokenResponse;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
-use JsonException;
+use UnexpectedValueException;
 
 class OAuthTokenService
 {
+    public function __construct(private PayloadSerializer $payloadSerializer)
+    {
+    }
+
     /**
-     * @param  array<string, string>  $additionalFormParameters
-     *
      * @throws GuzzleException
-     * @throws JsonException
      */
-    public function getAccessToken(
-        Client $oauthClient,
-        string $targetAudience,
-        string $scope,
-        array $additionalFormParameters = [],
-    ): string {
+    public function getAccessToken(Client $oauthClient, OAuthTokenRequest $request): string
+    {
         $response = $oauthClient->post('token', [
-            'form_params' => [
-                'target_audience' => rtrim($targetAudience, '/'),
-                'grant_type' => 'client_credentials',
-                'scope' => $scope,
-            ] + $additionalFormParameters,
+            'form_params' => $request->toFormParameters(),
         ]);
 
-        $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        if ($response->getStatusCode() !== 200) {
+            throw new UnexpectedValueException('Unexpected OAuth HTTP status.', $response->getStatusCode());
+        }
 
-        return $data['access_token'];
+        $data = $this->payloadSerializer->decode((string) $response->getBody(), OAuthTokenResponse::class);
+
+        return $data->accessToken;
     }
 }

@@ -17,41 +17,40 @@ class AppServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
-        $this->app->singleton('gfmodules.prs_oauth_client', function () {
-            return new Client([
-                'base_uri' => config('gfmodules.prs.oauth_url'),
-                'cert' => config('gfmodules.prs.client_cert'),
-                'ssl_key' => config('gfmodules.prs.client_key'),
-                'verify' => config('gfmodules.prs.client_verify', true),
-            ]);
-        });
+        $httpOptions = [
+            'timeout' => 30,
+            'connect_timeout' => 10,
+            'allow_redirects' => false,
+            'http_errors' => true,
+        ];
 
-        $this->app->singleton('gfmodules.nvi_oauth_client', function () {
-            return new Client([
-                'base_uri' => config('gfmodules.nvi.oauth_url'),
-                'cert' => config('gfmodules.nvi.client_cert'),
-                'ssl_key' => config('gfmodules.nvi.client_key'),
-                'verify' => config('gfmodules.nvi.client_verify', true),
-            ]);
-        });
+        $this->app->singleton('gfmodules.prs_client', static fn (): Client => new Client([
+            'base_uri' => config('gfmodules.prs.url'),
+            'cert' => config('gfmodules.prs.client_cert'),
+            'ssl_key' => config('gfmodules.prs.client_key'),
+            'verify' => config('gfmodules.prs.client_verify', true),
+        ] + $httpOptions));
 
-        $this->app->singleton('gfmodules.prs_client', function () {
-            return new Client([
-                'base_uri' => config('gfmodules.prs.url'),
-                'cert' => config('gfmodules.prs.client_cert'),
-                'ssl_key' => config('gfmodules.prs.client_key'),
-                'verify' => config('gfmodules.prs.client_verify', true),
-            ]);
-        });
+        $this->app->singleton('gfmodules.prs_oauth_client', static fn (): Client => new Client([
+            'base_uri' => config('gfmodules.prs.oauth_url'),
+            'cert' => config('gfmodules.prs.client_cert'),
+            'ssl_key' => config('gfmodules.prs.client_key'),
+            'verify' => config('gfmodules.prs.client_verify', true),
+        ] + $httpOptions));
 
-        $this->app->singleton('gfmodules.nvi_client', function () {
-            return new Client([
-                'base_uri' => config('gfmodules.nvi.url'),
-                'cert' => config('gfmodules.nvi.client_cert'),
-                'ssl_key' => config('gfmodules.nvi.client_key'),
-                'verify' => config('gfmodules.nvi.client_verify', true),
-            ]);
-        });
+        $this->app->singleton('gfmodules.nvi_client', static fn (): Client => new Client([
+            'base_uri' => config('gfmodules.nvi.url'),
+            'cert' => config('gfmodules.nvi.client_cert'),
+            'ssl_key' => config('gfmodules.nvi.client_key'),
+            'verify' => config('gfmodules.nvi.client_verify', true),
+        ] + $httpOptions));
+
+        $this->app->singleton('gfmodules.nvi_oauth_client', static fn (): Client => new Client([
+            'base_uri' => config('gfmodules.nvi.oauth_url'),
+            'cert' => config('gfmodules.nvi.client_cert'),
+            'ssl_key' => config('gfmodules.nvi.client_key'),
+            'verify' => config('gfmodules.nvi.client_verify', true),
+        ] + $httpOptions));
     }
 
     /**

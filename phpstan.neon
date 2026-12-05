@@ -10,5 +10,3 @@ parameters:
         - routes
     level: 8
     generalizeEnvReturnType: true
-    ignoreErrors:
-        - identifier: missingType.iterableValue

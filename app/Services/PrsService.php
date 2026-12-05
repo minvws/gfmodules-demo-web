@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Data\OAuth\OAuthTokenRequest;
+use App\Data\Prs\OprfInput;
+use App\Data\Prs\PrsExchangeRequest;
+use App\Data\Prs\PrsOprfRequest;
+use App\Data\Prs\PrsPseudonym;
+use App\Data\Prs\PrsRecipient;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Give;
 use JsonException;
 use Noxlogic\Oprf\OprfClient;
+use UnexpectedValueException;
 
 class PrsService
 {
@@ -22,16 +29,13 @@ class PrsService
         protected Client $oauthClient,
         protected OAuthTokenService $oauthTokenService,
         protected OprfClient $oprfClient,
+        protected PayloadSerializer $payloadSerializer,
         #[Config('gfmodules.prs.url')]
         protected string $prsUrl,
         #[Config('gfmodules.prs.client_id')]
         protected string $clientId,
         #[Config('gfmodules.prs.client_organization_external_id')]
         protected string $clientOrganizationExternalId,
-        #[Config('gfmodules.prs.recipient_organization')]
-        protected string $recipientOrganization,
-        #[Config('gfmodules.prs.recipient_scope')]
-        protected string $recipientScope,
     ) {
     }
 
@@ -43,16 +47,11 @@ class PrsService
     {
         return $this->oauthTokenService->getAccessToken(
             $this->oauthClient,
-            $this->prsUrl,
-            $scope,
-            [
-                'client_id' => $this->clientId,
-                'organization_external_id' => $this->clientOrganizationExternalId,
-            ],
+            new OAuthTokenRequest($this->prsUrl, $scope, $this->clientId, $this->clientOrganizationExternalId),
         );
     }
 
-    public function createInput(string $bsn): array
+    public function createInput(string $bsn, PrsRecipient $recipient): OprfInput
     {
         $personalIdentifier = [
             'landCode' => 'NL',
@@ -60,36 +59,66 @@ class PrsService
             'value' => $bsn,
         ];
 
-        $info = $this->recipientOrganization . '|' . $this->recipientScope . '|v1';
+        $info = $recipient->organization . '|' . $recipient->scope . '|v1';
         $pid = json_encode($personalIdentifier, JSON_THROW_ON_ERROR);
         $pseudoInput = hash_hkdf('sha256', $pid, 32, $info, '');
         $blind = $this->oprfClient->blind($pseudoInput);
 
-        return [
-            'blind_factor' => sodium_bin2base64($blind->blind, SODIUM_BASE64_VARIANT_URLSAFE),
-            'blinded_input' => sodium_bin2base64($blind->blindedElement, SODIUM_BASE64_VARIANT_URLSAFE),
-        ];
+        return new OprfInput(
+            sodium_bin2base64($blind->blindedElement, SODIUM_BASE64_VARIANT_URLSAFE),
+            sodium_bin2base64($blind->blind, SODIUM_BASE64_VARIANT_URLSAFE),
+        );
     }
 
     /**
      * @throws GuzzleException
      * @throws JsonException
      */
-    public function evaluate(string $input): array
+    public function evaluate(PrsOprfRequest $request): PrsPseudonym
     {
         $token = $this->getOauthToken(self::OAUTH_SCOPE_OPRF);
 
         $response = $this->prsClient->post('oprf/eval', [
             'headers' => [
                 'Authorization' => "Bearer $token",
+                'Content-Type' => 'application/json',
             ],
-            'json' => [
-                'encryptedPersonalId' => $input,
-                'recipientOrganization' => $this->recipientOrganization,
-                'recipientScope' => $this->recipientScope,
-            ],
+            'body' => $this->payloadSerializer->encode($request),
         ]);
 
-        return json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        if ($response->getStatusCode() !== 200) {
+            throw new UnexpectedValueException('Unexpected PRS HTTP status.', $response->getStatusCode());
+        }
+
+        return $this->payloadSerializer->decode((string) $response->getBody(), PrsPseudonym::class);
+    }
+
+    /**
+     * @throws GuzzleException
+     */
+    public function exchangePseudonym(PrsExchangeRequest $request): PrsPseudonym
+    {
+        $token = $this->getOauthToken('prs:pseudonym');
+        $response = $this->prsClient->post("exchange/{$request->type}-pseudonym", [
+            'headers' => [
+                'Authorization' => "Bearer $token",
+                'Accept' => 'application/jwe',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $this->payloadSerializer->encode($request),
+        ]);
+
+        if ($response->getStatusCode() !== 201) {
+            throw new UnexpectedValueException('Unexpected PRS HTTP status.', $response->getStatusCode());
+        }
+
+        $jwe = (string) $response->getBody();
+        $contentType = strtolower(trim(explode(';', $response->getHeaderLine('Content-Type'))[0]));
+
+        if ($contentType !== 'application/jwe' || trim($jwe) === '') {
+            throw new UnexpectedValueException('PRS returned an unexpected pseudonym response.');
+        }
+
+        return new PrsPseudonym($jwe);
     }
 }

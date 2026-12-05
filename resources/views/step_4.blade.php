@@ -48,8 +48,8 @@
             <tbody>
                 @forelse ($organizations as $org)
                     <tr>
-                        <td>{{ $org['resource']['extension'][0]['valueReference']["identifier"]['value'] }}</td>
-                        <td>{{ $org['resource']['type'][0]['coding'][0]['display'] ?? "" }}</td>
+                        <td>{{ $org->ura }}</td>
+                        <td>{{ $org->typeDisplay ?? "" }}</td>
                     </tr>
                 @empty
                     <tr>
