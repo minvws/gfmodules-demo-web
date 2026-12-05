@@ -76,11 +76,11 @@ class IndexController extends Controller
         $patient = session('patient');
 
         $prs_input = $demoService->createPrsInput($patient['bsn']);
-        $eval_output = $demoService->prsEvaluate($prs_input['blinded_input']);
+        $eval_output = $demoService->prsEvaluate($prs_input->blindedInput);
 
         session([
-            'eval_output' => $eval_output,
-            'blind_factor' => $prs_input['blind_factor'],
+            'eval_output' => ['jwe' => $eval_output->jwe],
+            'blind_factor' => $prs_input->blindFactor,
         ]);
 
         return view('step_2', [
@@ -89,7 +89,7 @@ class IndexController extends Controller
             'organisation_type' => $patient['organisation_type'],
             'scope' => 'NVI',
             'organisatie' => 'VWS',
-            'eval_data' => substr(implode("\n", str_split($eval_output['jwe'], 20)), 0, 40),
+            'eval_data' => substr(implode("\n", str_split($eval_output->jwe, 20)), 0, 40),
         ]);
     }
 
@@ -117,7 +117,7 @@ class IndexController extends Controller
             'bsn' => $patient['bsn'],
             'data_domain' => DATA_DOMAINS[$patient['datadomain']],
             'organisation_type' => $patient['organisation_type'],
-            'organizations' => $data['entry'],
+            'organizations' => $data->registrations,
         ]);
     }
 }

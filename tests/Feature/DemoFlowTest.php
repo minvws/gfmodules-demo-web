@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Data\Nvi\NviRegistration;
+use App\Data\Nvi\NviSearchPage;
+use App\Data\Prs\OprfInput;
+use App\Data\Prs\PrsPseudonym;
 use App\Services\DemoService;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -129,21 +133,15 @@ class DemoFlowTest extends TestCase
 
     public function testWizardCarriesPatientAndPrsStateToNviResults(): void
     {
-        $organizations = [[
-            'resource' => [
-                'resourceType' => 'List',
-                'extension' => [['valueReference' => ['identifier' => ['value' => '90000201']]]],
-                'type' => [['coding' => [['display' => 'Ziekenhuis']]]],
-            ],
-        ]];
+        $organizations = [new NviRegistration('registration-1', '90000201', 'ehr-a', 'Ziekenhuis')];
 
         $this->mock(DemoService::class, function (MockInterface $mock) use ($organizations): void {
             $mock->shouldReceive('createPrsInput')->once()->with('999990007')
-                ->andReturn(['blinded_input' => 'blinded-input', 'blind_factor' => 'blind-factor']);
+                ->andReturn(new OprfInput('blinded-input', 'blind-factor'));
             $mock->shouldReceive('prsEvaluate')->once()->with('blinded-input')
-                ->andReturn(['jwe' => 'encrypted-output']);
+                ->andReturn(new PrsPseudonym('encrypted-output'));
             $mock->shouldReceive('retrieveFromNVI')->once()->with('encrypted-output', 'blind-factor')
-                ->andReturn(['resourceType' => 'Bundle', 'entry' => $organizations]);
+                ->andReturn(new NviSearchPage(1, $organizations));
         });
 
         $patient = ['bsn' => '999990007', 'datadomain' => 'laboratory', 'organisation_type' => 'praktijk'];
@@ -176,7 +174,7 @@ class DemoFlowTest extends TestCase
     {
         $this->mock(DemoService::class, function (MockInterface $mock): void {
             $mock->shouldReceive('retrieveFromNVI')->once()->with('encrypted-output', 'blind-factor')
-                ->andReturn(['resourceType' => 'Bundle', 'entry' => []]);
+                ->andReturn(new NviSearchPage(0, []));
         });
 
         $this->withSession([

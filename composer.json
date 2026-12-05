@@ -8,7 +8,10 @@
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0.0",
         "noxlogic/oprf": "^0.9.1",
-        "paragonie/sodium_compat": "^2.5"
+        "paragonie/sodium_compat": "^2.5",
+        "symfony/property-access": "^7.4",
+        "symfony/property-info": "^7.4",
+        "symfony/serializer": "^7.4"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^4.0",
