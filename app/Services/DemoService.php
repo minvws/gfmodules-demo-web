@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Data\Nvi\NviRegistration;
+use App\Data\Nvi\NviSearchPage;
+use App\Data\Prs\OprfInput;
+use App\Data\Prs\PrsOprfRequest;
+use App\Data\Prs\PrsPseudonym;
+use App\Data\Prs\PrsRecipient;
+use Generator;
 use GuzzleHttp\Exception\GuzzleException;
 use JsonException;
 
@@ -12,15 +19,16 @@ class DemoService
     public function __construct(
         protected PrsService $prsService,
         protected NviService $nviService,
+        protected PrsRecipient $configuredNviRecipient,
     ) {
     }
 
     /**
      * Creates a blinded input for the provided BSN.
      */
-    public function createPrsInput(string $bsn): array
+    public function createPrsInput(string $bsn): OprfInput
     {
-        return $this->prsService->createInput($bsn);
+        return $this->prsService->createInput($bsn, $this->configuredNviRecipient);
     }
 
     /**
@@ -29,16 +37,18 @@ class DemoService
      * @throws GuzzleException
      * @throws JsonException
      */
-    public function prsEvaluate(string $input): array
+    public function prsEvaluate(string $input): PrsPseudonym
     {
-        return $this->prsService->evaluate($input);
+        $recipient = $this->configuredNviRecipient;
+
+        return $this->prsService->evaluate(new PrsOprfRequest($input, $recipient->organization, $recipient->scope));
     }
 
     /**
      * @throws GuzzleException
      * @throws JsonException
      */
-    public function retrieveFromNVI(string $eval_input, string $blind_factor): array
+    public function retrieveFromNVI(string $eval_input, string $blind_factor): NviSearchPage
     {
         $subjectIdentifier = $this->encodeSubjectIdentifier($eval_input, $blind_factor);
 
@@ -54,12 +64,29 @@ class DemoService
     public function createNviListEntry(string $bsn): void
     {
         $data = $this->createPrsInput($bsn);
-        $blind_factor = $data['blind_factor'];
+        $blind_factor = $data->blindFactor;
 
-        $result = $this->prsEvaluate($data['blinded_input']);
+        $result = $this->prsEvaluate($data->blindedInput);
 
-        $subjectIdentifier = $this->encodeSubjectIdentifier($result['jwe'], $blind_factor);
+        $subjectIdentifier = $this->encodeSubjectIdentifier($result->jwe, $blind_factor);
         $this->nviService->createListReference($subjectIdentifier);
+    }
+
+    /**
+     * @return Generator<int, NviRegistration>
+     *
+     * @throws GuzzleException
+     * @throws JsonException
+     */
+    public function localizeBsn(string $bsn): Generator
+    {
+        $input = $this->createPrsInput($bsn);
+        $result = $this->prsEvaluate($input->blindedInput);
+
+        $subjectIdentifier = $this->encodeSubjectIdentifier($result->jwe, $input->blindFactor);
+        foreach ($this->nviService->localizeRegistrations($subjectIdentifier) as $registration) {
+            yield $registration;
+        }
     }
 
     protected function encodeSubjectIdentifier(string $oprfJwe, string $blindFactor): string

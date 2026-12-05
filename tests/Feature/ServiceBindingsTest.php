@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Data\Prs\PrsOprfRequest;
 use App\Services\NviService;
 use App\Services\PrsService;
 use GuzzleHttp\Client;
@@ -67,9 +68,13 @@ class ServiceBindingsTest extends TestCase
         );
         $this->mockClient('gfmodules.prs_client', new Response(200, [], '{"jwe":"encrypted-output"}'), $history);
 
-        $result = $this->app->make(PrsService::class)->evaluate('blinded-input');
+        $result = $this->app->make(PrsService::class)->evaluate(new PrsOprfRequest(
+            'blinded-input',
+            'ura:90000201',
+            'nationale-verwijsindex',
+        ));
 
-        self::assertSame(['jwe' => 'encrypted-output'], $result);
+        self::assertSame('encrypted-output', $result->jwe);
         self::assertCount(2, $history);
         self::assertSame('https://prs-auth.example.test/oauth/token', (string) $history[0]['request']->getUri());
         parse_str((string) $history[0]['request']->getBody(), $tokenParameters);
@@ -100,13 +105,14 @@ class ServiceBindingsTest extends TestCase
         );
         $this->mockClient(
             'gfmodules.nvi_client',
-            new Response(200, [], '{"resourceType":"Bundle","entry":[]}'),
+            new Response(200, [], '{"resourceType":"Bundle","type":"searchset","total":0,"entry":[]}'),
             $history,
         );
 
         $result = $this->app->make(NviService::class)->retrieveList('encoded-subject');
 
-        self::assertSame(['resourceType' => 'Bundle', 'entry' => []], $result);
+        self::assertSame(0, $result->total);
+        self::assertSame([], $result->registrations);
         self::assertCount(2, $history);
         self::assertSame('https://nvi-auth.example.test/oauth/token', (string) $history[0]['request']->getUri());
         parse_str((string) $history[0]['request']->getBody(), $tokenParameters);

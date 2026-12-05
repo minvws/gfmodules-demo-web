@@ -62,6 +62,64 @@ Make sure you build the frontend assets locally first:
 
 After this you can access the application at [http://localhost:8500](http://localhost:8500).
 
+## Artisan commands
+
+Configure the PRS and NVI connection settings in `.env` before using these commands.
+Use test data and replace the example recipient and scope with your own registered values.
+
+### Request a PRS pseudonym
+
+```bash
+php artisan prs:pseudonym 999990007 \
+    --type=oprf \
+    --recipient-organization=oin:00000099000000001000 \
+    --recipient-scope=nationale-verwijsindex
+```
+
+All three options are required, with **no defaults**.
+Choose `oprf` to hide the BSN from PRS, or `reversible` / `irreversible` for a direct request.
+The result is returned as JSON containing an encrypted token; OPRF also includes a blind factor.
+
+### Register an NVI reference
+
+```bash
+php artisan nvi:register 999990007
+```
+
+Registers an NVI reference using the configured PRS and NVI settings.
+A reference that already exists is treated as success.
+On a timeout, check whether registration completed before retrying.
+
+### List your NVI registrations
+
+```bash
+php artisan nvi:registrations
+```
+
+Lists all registrations for the configured organization, across its source systems.
+The table shows each registration ID, URA and source system, followed by the total count.
+
+### Locate registrations for a BSN
+
+```bash
+php artisan nvi:localize 999990007
+```
+
+Uses PRS and NVI to find registrations for this BSN across organizations and source systems.
+Results are shown in the same table format. Both read commands automatically retrieve all result pages.
+Rows appear as registrations are retrieved. If a later request fails, previously shown rows remain visible,
+an incomplete-results warning is written to stderr, and the command exits with status 1 without a success total.
+
+Run `php artisan help <command>` for usage details.
+When using Sail, replace `php artisan` with `vendor/bin/sail artisan`.
+
+### Technical documentation
+
+For setup and API details, see:
+
+- [PRS integration](https://minvws.github.io/gfmodules-technische-documentatie/latest/integration/prs/)
+- [NVI integration](https://minvws.github.io/gfmodules-technische-documentatie/latest/integration/nvi/)
+
 ## Contribution
 
 As stated in the [Disclaimer](#disclaimer) this project and all associated code serve solely as documentation and
