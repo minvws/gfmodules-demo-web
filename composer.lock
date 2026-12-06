@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b06172fb55289ea8e994a85c3391c5d2",
+    "content-hash": "57d30c56db806274180c142b2a952c14",
     "packages": [
         {
             "name": "brick/math",
@@ -8655,72 +8655,6 @@
             "time": "2026-11-11T10:04:49+00:00"
         },
         {
-            "name": "enlightn/security-checker",
-            "version": "v2.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/enlightn/security-checker.git",
-                "reference": "d495ab07639388c7c770c5223aa0d42fee1d2604"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/enlightn/security-checker/zipball/d495ab07639388c7c770c5223aa0d42fee1d2604",
-                "reference": "d495ab07639388c7c770c5223aa0d42fee1d2604",
-                "shasum": ""
-            },
-            "require": {
-                "ext-json": "*",
-                "guzzlehttp/guzzle": "^6.3|^7.0",
-                "php": ">=8.2",
-                "symfony/console": "^7",
-                "symfony/finder": "^3|^4|^5|^6|^7",
-                "symfony/process": "^3.4|^4|^5|^6|^7",
-                "symfony/yaml": "^3.4|^4|^5|^6|^7"
-            },
-            "require-dev": {
-                "ext-zip": "*",
-                "friendsofphp/php-cs-fixer": "^2.18|^3.0",
-                "phpunit/phpunit": "^5.5|^6|^7|^8|^9"
-            },
-            "bin": [
-                "security-checker"
-            ],
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Enlightn\\SecurityChecker\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Paras Malhotra",
-                    "email": "paras@laravel-enlightn.com"
-                },
-                {
-                    "name": "Miguel Piedrafita",
-                    "email": "soy@miguelpiedrafita.com"
-                }
-            ],
-            "description": "A PHP dependency vulnerabilities scanner based on the Security Advisories Database.",
-            "keywords": [
-                "package",
-                "php",
-                "scanner",
-                "security",
-                "security advisories",
-                "vulnerability scanner"
-            ],
-            "support": {
-                "issues": "https://github.com/enlightn/security-checker/issues",
-                "source": "https://github.com/enlightn/security-checker/tree/v2.0.0"
-            },
-            "time": "2023-12-10T07:17:09+00:00"
-        },
-        {
             "name": "fakerphp/faker",
             "version": "v1.24.1",
             "source": {
@@ -9066,78 +9000,6 @@
                 "source": "https://github.com/iamcal/SQLParser/tree/v0.7"
             },
             "time": "2026-01-28T22:20:33+00:00"
-        },
-        {
-            "name": "jorijn/laravel-security-checker",
-            "version": "v3.1.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/jorijn/laravel-security-checker.git",
-                "reference": "46e4ba2a11105e56fa5f87f2de0b3a36e78e2f97"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/jorijn/laravel-security-checker/zipball/46e4ba2a11105e56fa5f87f2de0b3a36e78e2f97",
-                "reference": "46e4ba2a11105e56fa5f87f2de0b3a36e78e2f97",
-                "shasum": ""
-            },
-            "require": {
-                "enlightn/security-checker": "^2.0",
-                "ext-json": "*",
-                "guzzlehttp/guzzle": "^7.0",
-                "illuminate/bus": "^12.0|^13.0",
-                "illuminate/console": "^12.0|^13.0",
-                "illuminate/mail": "^12.0|^13.0",
-                "illuminate/notifications": "^12.0|^13.0",
-                "illuminate/queue": "^12.0|^13.0",
-                "illuminate/support": "^12.0|^13.0",
-                "php": "^8.2"
-            },
-            "require-dev": {
-                "laravel/slack-notification-channel": "^3.0",
-                "mockery/mockery": "^1.0",
-                "orchestra/testbench": "^10.0|^11.0",
-                "phpunit/phpunit": "^11.0|^12.0|^13.0",
-                "squizlabs/php_codesniffer": "^4.0"
-            },
-            "suggest": {
-                "laravel/slack-notification-channel": "If you need slack notifications, you must install this package."
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Jorijn\\LaravelSecurityChecker\\ServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Jorijn\\LaravelSecurityChecker\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Jorijn Schrijvershof",
-                    "email": "jorijn@jorijn.com"
-                }
-            ],
-            "description": "Added Laravel functionality to the Enlightn Security Checker. Adds a command to check for, and optionally emails you, vulnerabilities when they affect you.",
-            "keywords": [
-                "composer",
-                "dependencies",
-                "laravel",
-                "security"
-            ],
-            "support": {
-                "issues": "https://github.com/jorijn/laravel-security-checker/issues",
-                "source": "https://github.com/jorijn/laravel-security-checker/tree/v3.1.0"
-            },
-            "time": "2026-10-06T07:54:04+00:00"
         },
         {
             "name": "kelunik/certificate",

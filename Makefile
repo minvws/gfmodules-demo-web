@@ -30,7 +30,7 @@ test: test-php test-js ## Runs tests
 test-php: ## Test PHP
 	echo "Clearing cache and running tests"
 	php artisan route:clear && php artisan config:clear
-	php artisan security-check:now
+	composer audit --locked --no-interaction --no-ansi
 	vendor/bin/phpstan analyse
 	vendor/bin/phpcs
 	vendor/bin/psalm
