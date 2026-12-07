@@ -130,26 +130,16 @@ jobs:
 
   # ------------------------------------------------------------------------------------
   php-linting-cve:
-    needs:
-      - composer-install
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache/restore@v6
-        with:
-          path: vendor/
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          fail-on-cache-miss: true
-      - name: Install PHP
+      - name: Install PHP and Composer
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php-versions }}
+          php-version: '8.3'
+          tools: composer:v2
       - name: Check for known CVE vulnerabilities
-        run: php artisan security-check:now
-    strategy:
-      max-parallel: 3
-      matrix:
-        php-versions: [ '8.3', '8.4' ]
+        run: composer audit --locked --no-interaction --no-ansi
 
   # ------------------------------------------------------------------------------------
   npm-audit:
