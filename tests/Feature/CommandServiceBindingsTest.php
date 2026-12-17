@@ -320,8 +320,63 @@ class CommandServiceBindingsTest extends GfmodulesTestCase
         self::assertTrue($options['http_errors']);
         $service = str_starts_with($clientName, 'prs') ? 'prs' : 'nvi';
         foreach (['cert' => 'client_cert', 'ssl_key' => 'client_key', 'verify' => 'client_verify'] as $option => $key) {
-            self::assertSame(config("gfmodules.{$service}.{$key}"), $options[$option]);
+            self::assertSame(config("gfmodules.{$service}.{$key}"), $options[$option] ?? null);
         }
+    }
+
+    #[DataProvider('sharedClientNames')]
+    public function testUnconfiguredSharedClientsOmitNullOptions(string $clientName): void
+    {
+        $service = str_starts_with($clientName, 'prs') ? 'prs' : 'nvi';
+        config([
+            "gfmodules.{$service}.url" => null,
+            "gfmodules.{$service}.oauth_url" => null,
+            "gfmodules.{$service}.client_cert" => null,
+            "gfmodules.{$service}.client_key" => null,
+            "gfmodules.{$service}.client_verify" => true,
+        ]);
+        $binding = "gfmodules.{$clientName}_client";
+        $this->app->forgetInstance($binding);
+
+        $client = $this->app->make($binding);
+        self::assertInstanceOf(Client::class, $client);
+        $options = $client->getConfig();
+
+        foreach (['base_uri', 'cert', 'ssl_key'] as $option) {
+            self::assertArrayNotHasKey($option, $options);
+        }
+        self::assertTrue($options['verify']);
+        self::assertSame(30, $options['timeout']);
+        self::assertSame(10, $options['connect_timeout']);
+        self::assertFalse($options['allow_redirects']);
+        self::assertTrue($options['http_errors']);
+    }
+
+    #[DataProvider('sharedClientNames')]
+    public function testSharedClientsPreserveConfiguredTlsOptions(string $clientName): void
+    {
+        $service = str_starts_with($clientName, 'prs') ? 'prs' : 'nvi';
+        config([
+            "gfmodules.{$service}.client_cert" => '/test/client-cert.pem',
+            "gfmodules.{$service}.client_key" => '/test/client-key.pem',
+            "gfmodules.{$service}.client_verify" => false,
+        ]);
+        $binding = "gfmodules.{$clientName}_client";
+        $this->app->forgetInstance($binding);
+
+        $client = $this->app->make($binding);
+        self::assertInstanceOf(Client::class, $client);
+        $options = $client->getConfig();
+
+        self::assertSame('/test/client-cert.pem', $options['cert']);
+        self::assertSame('/test/client-key.pem', $options['ssl_key']);
+        self::assertFalse($options['verify']);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function sharedClientNames(): array
+    {
+        return array_map(static fn (array $client): array => [$client[0]], self::sharedClients());
     }
 
     /** @return array<string, array{string, string}> */
