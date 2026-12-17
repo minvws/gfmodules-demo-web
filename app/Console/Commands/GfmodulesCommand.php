@@ -7,8 +7,9 @@ namespace App\Console\Commands;
 use App\Console\StreamingRegistrationTable;
 use App\Data\Nvi\NviRegistration;
 use App\Services\BsnService;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\ResponseException;
 use Illuminate\Console\Command;
+use LogicException;
 use Override;
 use Symfony\Component\Console\Exception\RuntimeException as ConsoleInputException;
 use Symfony\Component\Console\Input\InputInterface;
@@ -26,6 +27,10 @@ abstract class GfmodulesCommand extends Command
     #[Override]
     public function run(InputInterface $input, OutputInterface $output): int
     {
+        if (PHP_SAPI !== 'cli') {
+            throw new LogicException('GFModules commands can only run from the command line.');
+        }
+
         try {
             return parent::run($input, $output);
         } catch (ConsoleInputException) {
@@ -36,6 +41,10 @@ abstract class GfmodulesCommand extends Command
     #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (PHP_SAPI !== 'cli') {
+            throw new LogicException('GFModules commands can only run from the command line.');
+        }
+
         try {
             $validationResult = $this->validateInput();
             if ($validationResult !== null) {
@@ -88,7 +97,7 @@ abstract class GfmodulesCommand extends Command
     {
         $message = "{$operation} failed.";
 
-        $response = $exception instanceof RequestException ? $exception->getResponse() : null;
+        $response = $exception instanceof ResponseException ? $exception->getResponse() : null;
 
         if ($response !== null) {
             $message .= ' HTTP ' . $response->getStatusCode() . '.';

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Console;
 
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Handler\MockHandler;
 use Illuminate\Support\Facades\Artisan;
@@ -63,6 +65,23 @@ class CommandInputTest extends GfmodulesTestCase
         self::assertSame('', $result['stdout']);
         self::assertStringContainsString('403', $result['stderr']);
         self::assertStringNotContainsString('private-response-body', $result['stderr']);
+    }
+
+    public function testRequestFailuresWithoutAResponseKeepTheirOperationContext(): void
+    {
+        $this->queueResponses('gfmodules.nvi_oauth_client', new RequestException(
+            'private-token 999990007',
+            new Request('POST', 'https://auth.example.test/private-token'),
+        ));
+
+        $result = $this->runCli(['nvi:registrations']);
+
+        self::assertSame(1, $result['exit']);
+        self::assertSame('', $result['stdout']);
+        self::assertStringContainsString('NVI registrations lookup failed.', $result['stderr']);
+        self::assertStringNotContainsString('HTTP', $result['stderr']);
+        self::assertStringNotContainsString('private-token', $result['stderr']);
+        self::assertStringNotContainsString('999990007', $result['stderr']);
     }
 
     public function testCliHelpRemainsAvailableWithoutNetworkRequests(): void
